@@ -176,7 +176,12 @@
     display: grid;
 
     grid-template-columns:
-        minmax(0, 1.5fr) minmax(0, 1.7fr) minmax(0, 1.4fr) minmax(0, 1.1fr) minmax(0, 0.9fr) 85px;
+        minmax(0, 1.5fr)
+        minmax(0, 1.7fr)
+        minmax(0, 1.4fr)
+        minmax(0, 1.1fr)
+        minmax(0, 0.9fr)
+        85px;
 
     align-items: center;
     gap: 10px;

@@ -51,59 +51,99 @@
         <!-- LISTAGEM -->
         <div class="lista-usuarios">
 
-            <article class="usuario">
+            @foreach(Usuario usuario in Model)
+            {
+                var tipo = usuario.Administrador != null 
+                    ? "Administrador"
+                    : usuario.Aluno != null 
+                        ? "Aluno"
+                        : "Sem perfil";
 
-                <!-- NOME E FOTO -->
-                <div class="identificacao-usuario">
+                var curso = usuario.Aluno?.IdCursoNavigation?.Nome ?? "Sem curso";
 
-                    <div class="iniciais-usuario">
-                        MS
+                @* Obtem as iniciais dos dois primeiros nomes do usuário em letras maiúsculas
+                    Concat: junta as letras
+                    Split(' '): divide o nome em partes, utilizando o espaço como separador
+                    StringSplitOptions.RemoveEmptyEntries: ignora elementos vazios gerados por espaços consecutivos
+                    Take(2): seleciona os dois primeiros nomes
+                    Select(n => n[0]): obtem a primeira letra de cada nome
+                     *@
+                var iniciais = string.Concat(
+                        usuario.Nome.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                        .Take(2)
+                        .Select(n => n[0])
+                    ).ToUpper();
+
+
+                <article class="usuario">
+
+                    <!-- NOME E FOTO -->
+                    <div class="identificacao-usuario">
+
+                        @if(!string.IsNullOrWhiteSpace(usuario.CaminhoFoto))
+                        {
+                            <img class="foto-usuario" src="@Url.Content(usuario.CaminhoFoto)" alt="Foto do usuário" />
+                        }
+                        else
+                        {
+                            <div class="iniciais-usuario">@iniciais</div>
+                        }
+
+                        <p>@usuario.Nome</p>
+
                     </div>
 
-                    <p>Maria Silva</p>
+                    <!-- E-MAIL -->
+                    <p class="email-usuario">@usuario.Email</p>
 
-                </div>
+                    <!-- CURSO -->
+                    <p class="curso-usuario">@curso</p>
 
-                <!-- E-MAIL -->
-                <p class="email-usuario">maria@email.com</p>
+                    <!-- TIPO -->
+                    <p class="tipo-usuario @(tipo == "Administrador" ? "administrador" : "")">@tipo</p>
 
-                <!-- CURSO -->
-                <p class="curso-usuario">Desenvolvimento de Sistemas</p>
+                    <!-- STATUS -->
+                    <div class="area-status">
+                        
+                        @if(usuario.Excluido == true)
+                        {
+                            <span class="status-usuario inativo">Inativo</span>
+                        }
+                        else
+                        {
+                            <span class="status-usuario ativo">Ativo</span>
+                        }
 
-                <!-- TIPO -->
-                <p class="tipo-usuario">Aluno</p>
+                    </div>
 
-                <!-- STATUS -->
-                <div class="area-status">
+                    <!-- AÇÕES -->
+                    <div class="acoes-usuario">
 
-                    <span class="status-usuario ativo">Ativo</span>
+                        <a asp-controller="Usuario" asp-action="Editar" class="botao-acao botao-editar" asp-route-id="@usuario.IdUsuario">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                        </a>
 
-                </div>
+                        <form asp-controller="Usuario" asp-action="Excluir" method="post" asp-route-id="@usuario.IdUsuario">
 
-                <!-- AÇÕES -->
-                <div class="acoes-usuario">
+                            @* <input type="hidden" name="id" value="@usuario.IdUsuario"> *@
 
-                    <a asp-controller="Usuario" asp-action="Editar" class="botao-acao botao-editar">
-                        <i class="fa-solid fa-pen-to-square"></i>
-                    </a>
+                            <button type="submit" class="botao-acao botao-excluir" disabled="@(usuario.Excluido == true)" 
+                            onclick="return confirm('Deseja realmente excluir este usuário?')">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
 
-                    <form asp-controller="Usuario" asp-action="Excluir" method="post">
+                        </form>
 
-                        <input type="hidden" name="id" value="">
+                    </div>
 
-                        <button type="submit" class="botao-acao botao-excluir">
-                            <i class="fa-solid fa-trash"></i>
-                        </button>
-
-                    </form>
-
-                </div>
-
-            </article>
+                </article>
+            }
 
         </div>
 
-        <p id="mensagem-vazia" class="mensagem-vazia">
+
+
+        <p id="mensagem-vazia" class="mensagem-vazia" style="display: @(Model.Count == 0 ? "block" : "none")">
             Nenhum usuário encontrado.
         </p>
 
