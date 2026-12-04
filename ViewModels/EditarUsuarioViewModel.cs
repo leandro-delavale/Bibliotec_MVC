@@ -1,3 +1,7 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace Bibliotec_MVC___manha.ViewModels;
+
 public class EditarUsuarioViewModel
 {
     public int IdUsuario { get; set; }
